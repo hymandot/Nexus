@@ -197,6 +197,12 @@ pub fn open(path: &Path, password: &str, limits: Limits) -> Result<(Connection, 
         (12..=1024).contains(&password.len()) && !password.contains('\0'),
         "unlock passphrase must contain 12 to 1024 bytes"
     );
+    let wal_omitted: bool = Connection::open_in_memory()?.query_row(
+        "SELECT sqlite_compileoption_used('OMIT_WAL')",
+        [],
+        |row| row.get(0),
+    )?;
+    ensure!(wal_omitted, "SQLCipher must be built without WAL support");
     private_directory(path)?;
     let lock = profile_file(&path.join("profile.lock"))?;
     lock.try_lock().context("profile is already in use")?;
@@ -212,17 +218,11 @@ pub fn open(path: &Path, password: &str, limits: Limits) -> Result<(Connection, 
         .pragma_query_value(None, "cipher_version", |row| row.get(0))
         .context("SQLCipher is unavailable")?;
     ensure!(cipher.starts_with("4."), "unsupported SQLCipher version");
-    let wal_omitted: bool =
-        conn.query_row("SELECT sqlite_compileoption_used('OMIT_WAL')", [], |row| {
-            row.get(0)
-        })?;
-    ensure!(wal_omitted, "SQLCipher must be built without WAL support");
     conn.pragma_update(None, "key", password)
         .map_err(|_| anyhow::anyhow!("could not apply database key"))?;
     conn.pragma_update(None, "cipher_memory_security", "ON")?;
     conn.query_row("SELECT count(*) FROM sqlite_master", [], |_| Ok(()))
         .context("could not unlock profile")?;
-
     conn.execute_batch(
         "PRAGMA foreign_keys=ON; PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;
          PRAGMA temp_store=MEMORY; PRAGMA cache_size=-4096; PRAGMA secure_delete=ON;
