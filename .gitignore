@@ -1,0 +1,8 @@
+/target/
+/.nexus/
+profile.lock
+*.sock
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

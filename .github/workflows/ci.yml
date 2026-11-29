@@ -1,0 +1,42 @@
+name: Nexus CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - run: sudo apt-get install -y build-essential pkg-config libssl-dev
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --workspace --all-features
+      - run: |
+          python3 -m venv /tmp/nexus-ci-lexer
+          /tmp/nexus-ci-lexer/bin/pip install tree-sitter==0.25.2 tree-sitter-rust==0.24.0
+          /tmp/nexus-ci-lexer/bin/python scripts/check_source_comments.py
+      - run: |
+          cargo run --locked -p nexus -- sim run --scenario five-node-partition --seed 42 --json > five-node-partition.json
+          cargo run --locked -p nexus -- sim run --scenario five-node-partition --seed 42 --json > repeat.json
+          cmp five-node-partition.json repeat.json
+          cargo run --locked -p nexus -- bench run --seed 42 --messages 25 > benchmark-smoke.json
+          cargo bench --locked -p nexus-core --bench engine -- --test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-simulation-and-benchmark
+          path: |
+            five-node-partition.json
+            benchmark-smoke.json
+  advisories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit

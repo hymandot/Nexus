@@ -1,0 +1,35 @@
+{
+  "scenario": "five-node-partition",
+  "seed": 42,
+  "topology": "A-B-C-D-E",
+  "milestones": [
+    {
+      "elapsed_ms": 0,
+      "event": "A queued encrypted message with C–D partitioned"
+    },
+    {
+      "elapsed_ms": 600,
+      "event": "C stored the envelope durably"
+    },
+    {
+      "elapsed_ms": 600,
+      "event": "A–B partitioned and C restarted with its queue intact"
+    },
+    {
+      "elapsed_ms": 2250,
+      "event": "E accepted exactly one message with A still disconnected"
+    },
+    {
+      "elapsed_ms": 2650,
+      "event": "E's receipt reached C"
+    },
+    {
+      "elapsed_ms": 3100,
+      "event": "A marked delivery after the signed receipt returned"
+    }
+  ],
+  "packets": 46,
+  "dropped_packets": 8,
+  "recipient_copies": 1,
+  "delivered": true
+}
