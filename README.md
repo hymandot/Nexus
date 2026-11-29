@@ -2,7 +2,7 @@
 
 Nexus is an encrypted, delay-tolerant mesh messenger for Linux. Approved neighboring nodes forward signed ciphertext over TCP or QUIC. A message can cross a series of brief contacts even when its sender and recipient never have a simultaneous path. Nexus also supports private group conversations, resumable files, and a terminal interface.
 
-The current revision is a development preview with outstanding [dependency audit findings](SECURITY.md#dependency-audit-status).
+Nexus is a development preview. See the [security model and dependency audit policy](SECURITY.md#dependency-audit-status).
 
 ## Build and run
 

@@ -12,6 +12,8 @@ cargo bench --locked -p nexus-core --bench engine
 
 GitHub Actions additionally checks the lockfile against RustSec advisories and parses first-party Rust sources to enforce the source-comment policy. Real transport tests use only ephemeral loopback ports. LAN discovery is opt-in and needs a multicast-capable interface in live use.
 
+The workflow publishes the smoke run JSON in the GitHub Actions job summary.
+
 ## Five-node partition
 
 ```sh

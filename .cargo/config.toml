@@ -1,2 +1,5 @@
 [build]
 jobs = 2
+
+[env]
+LIBSQLITE3_FLAGS = "SQLITE_OMIT_WAL"

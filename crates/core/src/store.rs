@@ -212,6 +212,11 @@ pub fn open(path: &Path, password: &str, limits: Limits) -> Result<(Connection, 
         .pragma_query_value(None, "cipher_version", |row| row.get(0))
         .context("SQLCipher is unavailable")?;
     ensure!(cipher.starts_with("4."), "unsupported SQLCipher version");
+    let wal_omitted: bool =
+        conn.query_row("SELECT sqlite_compileoption_used('OMIT_WAL')", [], |row| {
+            row.get(0)
+        })?;
+    ensure!(wal_omitted, "SQLCipher must be built without WAL support");
     conn.pragma_update(None, "key", password)
         .map_err(|_| anyhow::anyhow!("could not apply database key"))?;
     conn.pragma_update(None, "cipher_memory_security", "ON")?;

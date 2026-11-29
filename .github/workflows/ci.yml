@@ -26,17 +26,29 @@ jobs:
           cargo run --locked -p nexus -- sim run --scenario five-node-partition --seed 42 --json > repeat.json
           cmp five-node-partition.json repeat.json
           cargo run --locked -p nexus -- bench run --seed 42 --messages 25 > benchmark-smoke.json
-          cargo bench --locked -p nexus-core --bench engine -- --test
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nexus-simulation-and-benchmark
-          path: |
-            five-node-partition.json
-            benchmark-smoke.json
+          cargo bench --locked --profile dev -p nexus-core --bench engine -- --test
+      - name: Summarize simulation and benchmark
+        run: |
+          {
+            printf '## Five-node partition simulation\n\n%s\n' '```json'
+            cat five-node-partition.json
+            printf '%s\n\n## Benchmark smoke run\n\n%s\n' '```' '```json'
+            cat benchmark-smoke.json
+            printf '%s\n' '```'
+          } >> "$GITHUB_STEP_SUMMARY"
   advisories:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: rustup toolchain install 1.100.1 --profile minimal
-      - run: cargo install cargo-audit --locked
+      - name: Check Linux dependency graph for the Snow advisory exception
+        run: |
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            tree=$(cargo tree --locked --workspace --all-features --target "$target" --invert curve25519-dalek@4.1.3)
+            if [[ -n "$tree" ]]; then
+              printf '%s\n' "$tree"
+              exit 1
+            fi
+          done
+      - run: cargo install cargo-audit --version 0.23.0 --locked
       - run: cargo audit
