@@ -2,6 +2,8 @@
 
 Nexus is an encrypted, delay-tolerant mesh messenger for Linux. Approved neighboring nodes forward signed ciphertext over TCP or QUIC. A message can cross a series of brief contacts even when its sender and recipient never have a simultaneous path. Nexus also supports private group conversations, resumable files, and a terminal interface.
 
+The current revision is a development preview with outstanding [dependency audit findings](SECURITY.md#dependency-audit-status).
+
 ## Build and run
 
 Install the pinned stable Rust toolchain with rustup. A fresh build needs a C compiler, make, pkg-config, OpenSSL development headers, and access to the Cargo registry or a cached copy of the lockfile dependencies. The workspace limits Cargo to two build jobs.
