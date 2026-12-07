@@ -17,11 +17,11 @@ OpenMLS and libsodium provide cryptographic implementations. The SRLabs OpenMLS 
 | Finding from the initial audit | Treatment |
 | --- | --- |
 | [RUSTSEC-2026-0387](https://rustsec.org/advisories/RUSTSEC-2026-0387.html) | The OpenMLS 0.10 release candidate updates `crypto-bigint` to 0.7.11. |
-| [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html) | Linux builds use `curve25519-dalek` 5.1.0. Snow retains 4.1.3 in the lockfile for its WebAssembly resolver. CI verifies the older crate stays out of both supported Linux dependency graphs before allowing this advisory exception. Nexus supports stable Rust on Linux. |
+| [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html), [RUSTSEC-2026-0626](https://rustsec.org/advisories/RUSTSEC-2026-0626.html) | Snow 0.10.2 removes the older `curve25519-dalek` dependency. The lockfile now contains only `curve25519-dalek` 5.1.0. |
 | [RUSTSEC-2026-0330](https://rustsec.org/advisories/RUSTSEC-2026-0330.html), [RUSTSEC-2026-0331](https://rustsec.org/advisories/RUSTSEC-2026-0331.html) | The HPKE update brings `libcrux-kem` to 0.0.11. |
 | [RUSTSEC-2026-0459](https://rustsec.org/advisories/RUSTSEC-2026-0459.html), [RUSTSEC-2026-0502](https://rustsec.org/advisories/RUSTSEC-2026-0502.html) | `libsqlite3-sys` was upgraded to 0.39.1. Its SQLCipher engine still uses SQLite 3.53.4. Nexus compiles out write-ahead logging and refuses to open a profile unless SQLCipher reports `OMIT_WAL`. This removes the affected WAL code and is the basis for the `sqlcipher-src` advisory exception. Nexus uses rollback journals. |
 
-GitHub Actions runs RustSec checks on the full lockfile with the two documented exceptions. Other vulnerability findings fail the audit.
+GitHub Actions runs RustSec checks on the full lockfile with the documented SQLCipher exception. Other vulnerability findings fail the audit.
 
 ## Reporting vulnerabilities
 
