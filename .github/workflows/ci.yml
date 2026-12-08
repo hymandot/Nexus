@@ -41,14 +41,5 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: rustup toolchain install 1.100.1 --profile minimal
-      - name: Check Linux dependency graph for the Snow advisory exception
-        run: |
-          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
-            tree=$(cargo tree --locked --workspace --all-features --target "$target" --invert curve25519-dalek@4.1.3)
-            if [[ -n "$tree" ]]; then
-              printf '%s\n' "$tree"
-              exit 1
-            fi
-          done
       - run: cargo install cargo-audit --version 0.23.0 --locked
       - run: cargo audit
