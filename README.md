@@ -14,7 +14,16 @@ export PATH="$PWD/target/debug:$PATH"
 nexus sim run --scenario five-node-partition --seed 42 --json
 ```
 
-Once built, the simulator needs no sockets, internet connection, or privileges. Live nodes bind to loopback on TCP 17830 and UDP 17831 by default. Use `node start --lan` to bind to IPv4 interfaces and enable local mDNS discovery. Explicit TCP or QUIC multiaddresses work in environments where multicast is unavailable. Cloud nodes can use loopback and distinct ports under a single executor.
+Once built, the simulator needs no sockets, internet connection, or privileges. Live nodes bind to loopback on TCP 17830 and UDP 17831 by default. Use `node start --lan` to bind to IPv4 interfaces and enable local mDNS discovery. Explicit TCP or QUIC multiaddresses work in environments where multicast is unavailable. Multiple nodes on one host can use distinct loopback ports.
+
+## Architecture
+
+| Crate | Responsibility |
+| --- | --- |
+| [`crates/core/`](crates/core) | Messaging, durable queues, and profile state |
+| [`crates/net/`](crates/net) | TCP and QUIC transport and neighbor communication |
+| [`crates/nexus/`](crates/nexus) | Daemon, command line, and terminal interface |
+| [`crates/sim/`](crates/sim) | Deterministic simulation of contact patterns and partitions |
 
 ## Two local nodes
 
