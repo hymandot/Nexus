@@ -281,7 +281,7 @@ fn draw(terminal: &mut Terminal<CrosstermBackend<Stdout>>, app: &App, rows: &[Ro
             let status = if app.status.is_empty() { String::new() } else { format!("  ·  {}", clean(&app.status)) };
             (format!("To {}  ·  Enter sends  ·  Esc cancels{status}", composer.label), clean(&composer.text))
         } else {
-            ("Tab switch  ·  ↑↓ select  ·  Enter open or accept  ·  n compose  ·  Esc back  ·  q quit".into(), clean(&app.status))
+            ("Tab / Shift+Tab switch views  ·  ↑↓ select  ·  Enter open or accept  ·  n compose  ·  Esc back  ·  q quit".into(), clean(&app.status))
         };
         frame.render_widget(Paragraph::new(Line::from(body)).block(panel(&title)).wrap(Wrap { trim: true }), layout[2]);
     })?;
@@ -398,8 +398,14 @@ pub async fn run(profile: &Path) -> Result<()> {
                 app.tab = (app.tab + 1) % TABS.len();
                 app.selected = 0;
             }
+            KeyCode::BackTab => {
+                app.tab = (app.tab + TABS.len() - 1) % TABS.len();
+                app.selected = 0;
+            }
             KeyCode::Up => app.selected = app.selected.saturating_sub(1),
             KeyCode::Down => app.selected = (app.selected + 1).min(rows.len().saturating_sub(1)),
+            KeyCode::Home => app.selected = 0,
+            KeyCode::End => app.selected = rows.len().saturating_sub(1),
             KeyCode::Char('n') if app.tab == 0 => {
                 let target = selected.and_then(|row| row.target).or_else(|| {
                     app.conversation.map(|id| {

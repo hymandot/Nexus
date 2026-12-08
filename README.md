@@ -4,6 +4,8 @@ Nexus is an encrypted, delay-tolerant mesh messenger for Linux. Approved neighbo
 
 Nexus is a development preview. See the [security model and dependency audit policy](SECURITY.md#dependency-audit-status).
 
+Maintained by [HymanCodes](https://github.com/hymandot).
+
 ## Build and run
 
 Install the pinned stable Rust toolchain with rustup. A fresh build needs a C compiler, make, pkg-config, OpenSSL development headers, and access to the Cargo registry or a cached copy of the lockfile dependencies. The workspace limits Cargo to two build jobs.
@@ -65,7 +67,7 @@ The first direct message queues while the nodes exchange a one-time MLS KeyPacka
 - Nexus can establish a direct session in the background to deliver an invitation. The owner runs `group create` and `group invite GROUP PEER`. The recipient runs `group invitations` and `group accept TOKEN`. Members send using `message send GROUP --group`. Use `group remove` to remove a member and `group reinvite` for owner-approved recovery with a fresh Welcome.
 - Stage a regular file with `file offer TARGET PATH`. Add `--group` for a group offer. Recipients run `file list` and `file accept ID`. Once complete, `file export ID PATH` writes to a new local path. `file cancel ID` cancels a local transfer. Exported files use the recipient's filesystem and pass beyond Nexus profile encryption.
 - Use `message list --conversation ID --before CURSOR --limit 30` for history pages. The returned cursor is exclusive on the next page. Sending a message takes UTF-8 from stdin. The sender sees queued, partial, delivered, or expired. A delivery receipt confirms durable endpoint acceptance. Reading the conversation is a separate user action.
-- Use Tab to switch TUI tabs, arrows to choose a row, Enter to open a conversation or accept an offer, and `n` to compose. Peers and topology shows the local node's observed neighbor links.
+- Use Tab and Shift+Tab to move between views. Use the arrow keys to choose a row, or Home and End to jump to the first or last row. Enter opens a conversation or accepts an offer, and `n` opens the composer. Peers and topology shows the local node's observed neighbor links.
 - Supply `--passphrase-fd N` for a noninteractive startup with an inherited descriptor. Keep secrets out of arguments and shell history. The daemon accepts local commands from the same Linux UID. A profile can be opened by one Nexus process at a time.
 - Pass `node start --limits path.json` to override the settings in [the profile configuration guide](docs/operations.md). Use `nexus --help` for command syntax.
 
