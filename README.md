@@ -1,10 +1,12 @@
 # Nexus
 
-Nexus is an encrypted, delay-tolerant mesh messenger for Linux. Approved neighboring nodes forward signed ciphertext over TCP or QUIC. A message can cross a series of brief contacts even when its sender and recipient never have a simultaneous path. Nexus also supports private group conversations, resumable files, and a terminal interface.
+[![Nexus CI](https://github.com/hymandot/Nexus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hymandot/Nexus/actions/workflows/ci.yml)
 
-Nexus is a development preview. See the [security model and dependency audit policy](SECURITY.md#dependency-audit-status).
+Nexus is an encrypted mesh messenger for Linux. It stores messages locally and forwards them through approved neighbors over TCP or QUIC. A message can travel across a series of brief contacts even when its sender and recipient are never reachable at the same time. Nexus supports direct and group chats, resumable file transfers, and a terminal interface.
 
-## Build and run
+Nexus is a development preview. The [security model](SECURITY.md) describes what relays can observe, how local data is protected, and which parts have audit coverage.
+
+## Simulate a partition
 
 Install the pinned stable Rust toolchain with rustup. A fresh build needs a C compiler, make, pkg-config, OpenSSL development headers, and access to the Cargo registry or a cached copy of the lockfile dependencies. The workspace limits Cargo to two build jobs.
 
@@ -14,9 +16,9 @@ export PATH="$PWD/target/debug:$PATH"
 nexus sim run --scenario five-node-partition --seed 42 --json
 ```
 
-Once built, the simulator needs no sockets, internet connection, or privileges. Live nodes bind to loopback on TCP 17830 and UDP 17831 by default. Use `node start --lan` to bind to IPv4 interfaces and enable local mDNS discovery. Explicit TCP or QUIC multiaddresses work in environments where multicast is unavailable. Multiple nodes on one host can use distinct loopback ports.
+The seeded five-node scenario shows how messages move when contacts come and go. The simulator needs no sockets, internet connection, or privileges. Live nodes bind to loopback on TCP 17830 and UDP 17831 by default. Use `node start --lan` to bind to IPv4 interfaces and enable local mDNS discovery. Explicit TCP or QUIC multiaddresses work in environments where multicast is unavailable. Multiple nodes on one host can use distinct loopback ports.
 
-## Architecture
+## Crate layout
 
 | Crate | Responsibility |
 | --- | --- |
@@ -25,7 +27,7 @@ Once built, the simulator needs no sockets, internet connection, or privileges. 
 | [`crates/nexus/`](crates/nexus) | Daemon, command line, and terminal interface |
 | [`crates/sim/`](crates/sim) | Deterministic simulation of contact patterns and partitions |
 
-## Two local nodes
+## Send a message between two local nodes
 
 Create two private profiles and start each node in its own terminal. Nexus will prompt for the profile passphrase. Use a strong, unique passphrase.
 
@@ -69,4 +71,4 @@ The first direct message queues while the nodes exchange a one-time MLS KeyPacka
 - Supply `--passphrase-fd N` for a noninteractive startup with an inherited descriptor. Keep secrets out of arguments and shell history. The daemon accepts local commands from the same Linux UID. A profile can be opened by one Nexus process at a time.
 - Pass `node start --limits path.json` to override the settings in [the profile configuration guide](docs/operations.md). Use `nexus --help` for command syntax.
 
-See the [protocol](docs/protocol.md), [security model](SECURITY.md), and [verification and benchmarks](docs/verification.md).
+[Protocol](docs/protocol.md) · [Operations](docs/operations.md) · [Verification and benchmark results](docs/verification.md) · [MIT license](LICENSE)
